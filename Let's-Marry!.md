@@ -323,8 +323,7 @@ exception handling, but this will be up to you!
 ## Run
 
 We don't want to clutter this article with a full run, but if you're
-interested into it you can take a look at the
-[appendix](example01-appendix).
+interested into it you can take a look at the [appendix](Let's Marry! Appendix).
 
 ## Final Remarks
 
