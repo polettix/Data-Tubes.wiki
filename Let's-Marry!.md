@@ -196,13 +196,11 @@ can use the `Parser::by_format` as we have fixed columns:
 
 Now our guest's data are in the `structured` sub-hash. It's time to load
 the template and pre-define the wedding-based parameters from the
-command line. We will rely upon `Util::read_file`:
+command line. As of release 0.727001 templates can be loaded automatically:
 
 ```
-summon('Util::read_file');
-...
 ['Renderer::with_template_perlish',
- template => read_file($config{template}),
+ [$config{template}],
  variables => {
     wedding => {
        date   => $config{date},
@@ -230,7 +228,7 @@ Here's what we can come with:
 
 ```
 ['Writer::dispatch_to_files',
- filename_template => '[% key %]/invitation-%02n.txt',
+ '[% key %]/invitation-%02n.txt',
  key => [qw< structured group >],
  policy => {records_threshold => 1},
 ],
@@ -239,7 +237,6 @@ Here's what we can come with:
 We're ready to put all the pieces together:
 
 ```
-summon('Util::read_file');
 pipeline(
    'Source::open_file',
    'Reader::by_line',
@@ -247,7 +244,7 @@ pipeline(
    ['Parser::by_format',
      'name;group;initial_salutation;final_salutation;dinner;hotel'],
    ['Renderer::with_template_perlish',
-     template => read_file($config{template}),
+     [$config{template})],
      variables => {
         wedding => {
         date   => $config{date},
@@ -258,7 +255,7 @@ pipeline(
      }
    ],
    ['Writer::dispatch_to_files',
-     filename_template => '[% key %]/invitation-%02n.txt',
+     '[% key %]/invitation-%02n.txt',
      key    => [qw< structured group >],
      policy => {records_threshold => 1},
    ],
@@ -345,16 +342,15 @@ my %config = get_options(
    ['template|t=s',   default => 'mail.tp'],
 );
 # ...
-summon('Util::read_file');
 try {
    pipeline(
       'Source::open_file',
       'Reader::by_line',
       sub { return ($_[0]{raw} =~ m{^ \s* (?: \# | $)}mxs) ? () : $_[0]; },
-      ['Parser::by_format', format =>
+      ['Parser::by_format',
         'name;group;initial_salutation;final_salutation;dinner;hotel'],
       ['Renderer::with_template_perlish',
-        template => read_file($config{template}),
+        [$config{template})],
         variables => {
           wedding => {
             date   => $config{date},
@@ -365,7 +361,7 @@ try {
         }
       ],
       ['Writer::dispatch_to_files',
-        filename_template => '[% key %]/invitation-%02n.txt',
+        '[% key %]/invitation-%02n.txt',
         key    => [qw< structured group >],
         policy => {records_threshold => 1},
       ],
