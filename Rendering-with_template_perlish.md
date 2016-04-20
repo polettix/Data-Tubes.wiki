@@ -115,8 +115,7 @@ following tubes all do the same thing:
 #### File Template
 
 What if you want to place your template is in a file? This is generally
-a good idea, in that it allows you to separate your logic from your
-presentation.
+a good idea, in that it allows you to separate logic from presentation.
 
 The rules for formatting the template remain the same as explained
 before: use the `start` and `stop` markers to delimit *special sections*
@@ -144,10 +143,10 @@ This is it: just put the file name in an array reference, and use the
 array reference as the template argument for calling the factory
 function.
 
-As a matter of fact, the array reference is expanded into a list of
-arguments that is eventually passed to [`read_file`][read-file] to
-automatically load the file's contents. This allows you to e.g. set the
-`binmode` before reading the file.
+You might be wondering: why an array reference? Simple: it is expanded
+into a list of arguments that is eventually passed to
+[`read_file`][read-file] to automatically load the file's contents. This
+allows you to e.g. set the `binmode` before reading the file.
 
 [read-file]: https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Util.pod#read_file
 
@@ -355,13 +354,14 @@ following input arguments:
 which you already know by now.
 
 If you already have an instance and you want to use that, you can pass
-it through argument `template_perlish`. As a matter of fact, if you pass
-this the three options above will be ignored. The following invocations
-yield the same tube:
+it through argument `template_perlish`. If you pass this the three
+options above will be ignored.
 
-    my $tp = Template::Perlish->new(start => '<<', stop => '>>');
+The following invocations yield the same tube:
 
     my $r1 = with_template_perlish(start => '<<', stop => '>>');
+
+    my $tp = Template::Perlish->new(start => '<<', stop => '>>');
     my $r2 = with_template_perlish(template_perlish => $tp);
 
 Whether it is automatically created or passed upon tube creation, this
