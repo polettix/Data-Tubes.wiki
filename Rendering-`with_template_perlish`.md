@@ -1,0 +1,1 @@
+The pre-canned helper for rendering stuff is [Data::Tubes::Plugin::Renderer](https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod).
