@@ -8,3 +8,7 @@ There is a [site about Data::Tubes](http://github.polettix.it/Data-Tubes/), incl
 - [Let's Marry!](Let's Marry!) - a full-fledged example where a template and a data source are blended to produce wedding invitations!
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
+
+The following pages have a few additional hints on the different components:
+
+- [Rendering `with_template_perlish`](Rendering-with_template_perlish)
