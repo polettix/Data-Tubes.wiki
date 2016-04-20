@@ -1,63 +1,416 @@
-The pre-canned helper for rendering stuff is [Data::Tubes::Plugin::Renderer](https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod).
+The pre-canned helper for rendering stuff is
+[Data::Tubes::Plugin::Renderer][renderer], with its own manual page
+covering all the gory details. For a few hints on using it... read on!
 
-Up to, and including, version 0.728 the main logic is:
+[renderer]: https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod
 
-- you create a tube [`with_template_perlish`](https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod#with_template_perlish) passing a *template*, that is either a string or something that can be transformed into a string (or something else, the docs have all the gory details)
-- you put the tube in some pipeline
-- the pipeline pumps records with data, which are fit into your *template*.
+### What's in for Me?
 
-This fits nicely with the use case: records contain data, fit that data in a template.
+[Data::Tubes::Plugin::Renderer][renderer] contains one single tube
+factory function, i.e. [`render_with_template_perlish`][with_tp] (also
+accessible as [`with_template_perlish`][with_tp] of course).
 
-There is another common use case though: you might have a lot of templates, and you have to adapt those templates depending on one single configuration. So we have the reverse case: records contain templates, and you want to provide data only once.
+[with_tp]: https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod#with_template_perlish
 
-Hence, starting from release 0.730 (which is still not out!), the interface has been extended to allow for the record to ship a template in addition to the data. While I was there, I thought that it might be useful to be able to pass the [Template::Perlish](https://metacpan.org/pod/Template::Perlish) object too, for reasons that will be explained below.
+The main goal of this tube is to streamline joining some *data* with a
+*template*. Here, *data* refers to a data structure that will mostly be
+contained in a hash (or hash reference), and *template* refers to a text
+with special markers inside that delimit portions of plain text from
+sections where some *actions* can happen. In shorts, it allows to use
+[Template::Perlish][tp] inside `Data::Tubes`.
 
-### Input Interface
+[tp]: https://metacpan.org/pod/Template::Perlish
 
-Most of the Data::Tubes toolkit of plugins adhere to a convention where you can specify argument `input` to set the name of the part of the input record that contains the specific data used by the tube. In the case of the renderer this defaults to `structured`, which is the same as the default output of pre-canned parsers (and this, of course, is not by chance). In case of [`with_template_perlish`](https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod#with_template_perlish), this is supposed to point to the *data* that should be fit into a template.
+This function accepts, like most of what's in `Data::Tubes`, key/value
+pairs either as a list or inside an anonymous hash, in the so-called
+*named arguments* calling convention. In order to make your life easier,
+it is also possible to avoid naming a specific parameter, `template`, if
+you pass it as the first one. Hence, the following invocations are
+exactly the same:
 
-There is more to it, anyway. As of release 0.730, you can also specify the following:
+    my $template = 'Hey [% name %]! You're [% age %], happy birthday!';
+    
+    my $r1 = with_template_perlish($template); # unnamed first parameter
+    my $r2 = with_template_perlish(template => $template);
+    my $r3 = with_template_perlish({template => $template});
 
-- `template_input`: the name of a field in the input record that holds the template to expand;
-- `template_perlish_input`: the name of a field in the input record that holds the [Template::Perlish](https://metacpan.org/pod/Template::Perlish) instance to use for the expansion.
 
-By default these fields are not defined, meaning that whatever used during the creation of the tube will be used and nothing will be searched in the input record. This is both for backwards compatibility and for avoiding too many checks if they are not needed.
+### Templates
 
-Additionally, even if these arguments are defined when creating the tube, they might still be missing in the record. In this case, whatever available from the tube creation is used instead, so in this case they act as a *default*.
+The template is a central concept in [`with_template_perlish`][with_tp],
+so there is more than one way to provide it, in more than one sense
+(wow, bi-dimensional TIMTOWTDI-ness!):
 
-### What's a Template?
+- regarding what is passed as template
+- regarding where/when the template is provided
 
-There are different ways to provide a template for expansion:
+#### String Template
 
-- at the tube creation, by providing it either as the first unnamed parameter, or via argument name `template`
-- inside the record, whenever creation argument `template_input` is defined and whatever it is set is present as a key inside the input record.
+At the very basic level, a *template* is just a string that complies
+with the rules for a valid template in [Template::Perlish][tp]. Relying
+on the defaults, the following text represents what you think:
 
-The following examples are equivalent:
+    my $template_default = <<'END';
+    [% place %], [% date %]
 
-    $tube = with_template_perlish($template);
-    $tube = with_template_perlish(template => $template);
-    $tube = with_template_perlish({template => $template});
+    Dear [% name %],
 
-Whatever (more or less) the source of your template (i.e. coming from the tube creation, or taken record by record), an input template can take different shapes, in the DWIM spirit that Data::Tubes tries to convey.
+       you turn [% age %] today, congratulations and happy birthday!
+    [%
+        if (V('spouse')) {
+    %]
+    Please say hello to [% spouse %] for us.[%
+        }
+    %]
 
-At the very basic level, it's just a string that complies with the rules for a valid template in [Template::Perlish](https://metacpan.org/pod/Template::Perlish). What you have to remember in this case is that defaults markers are `[%` and `%]` for respectively starting and ending a special section (subject to expansion), but they might be overridden as we will see below.
+    Yours,
 
-What if your template is in a file? In this case, you can provide an array reference, that will be expanded in a list and passed to [`read_file`](https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Util.pod#read_file).
+       the Data::Tubes team.
+    END
 
-The last shape that a template can take is a hash reference. If you want to use this, you *cannot* use the unnamed parameter alternative, otherwise it will be mistaken as the input arguments themselves. In this case, the template is assumed to be a *compiled template* (as it would produced by [method compile in Template::Perlish](https://metacpan.org/pod/distribution/Template-Perlish/lib/Template/Perlish.pod#compile)), which allows you to save the compilation process.
+[Template::Perlish][tp] allows you to customize both the `start` and
+`stop` markers for the *special sections*. These options are reflected
+in [`with_template_perlish`][with_tp] too, so the template might look
+like this instead:
 
-### Options for [Template::Perlish](https://metacpan.org/pod/Template::Perlish)
+    my $template_braces = <<'END';
+    {{ place }}, {{ date }}
 
-As you might have guessed by now, [Template::Perlish](https://metacpan.org/pod/Template::Perlish) is at the heart of this tool. The basic philosophy is that your template is mostly text, whereas there are some sections inside that take a special meaning and are *expanded* according to code or variables you provide. These sections are delimited by two markers (*start* and *stop*). Example:
+    Dear {{ name }},
 
-    Hi [% name %], you're [% age %] today! Happy birthday!
+       you turn {{ age }} today, congratulations and happy birthday!
+    {{
+        if (V('spouse')) {
+    }}
+    Please say hello to {{ spouse }} for us.{{
+        }
+    }}
 
-[Template::Perlish](https://metacpan.org/pod/Template::Perlish) allows you to set a few options, that are properly exposed by `with_template_perlish` too:
+    Yours,
 
-- `start` indicates the start marker for a special section, and defaults to `[%`
-- `stop` indicates the end marker for a special section, and defaults to `%]`
-- `variables` is a hash reference containing variables that should be used during the expansion (in particular, these assume the role of *default values* whenever the keys are not present in the input record). By default it is an empty hash.
+       the Data::Tubes team.
+    END
 
-An instance is created automatically with the parameters above, but you can override this too. If you already happen to have a [Template::Perlish](https://metacpan.org/pod/Template::Perlish) object, you can reuse that passing it through argument `template_perlish`. Additionally, if `template_perlish_input` is defined, and the corresponding key is present in the input record, *that* will be used. In these cases, the parameters above for `start`, `stop` and `variables` will be ignored of course.
+When you create a tube that expands the template above, you can specify
+which delimiters to use via options `start` and `stop`. Hence, the
+following tubes all do the same thing:
 
-There is one caveat about `variables` and its interaction with `template`. When this is a text string, or a file loading array reference, there should be no problem. If you instead pass a pre-compiled template, depending on *how much* it has been compiled (according to option `no_check`), the `variables` might be ignored because other variables have already been pre-compiled in the template. See docs for [Template::Perlish](https://metacpan.org/pod/Template::Perlish) for the details.
+    my $tube_default_markers = with_template_perlish($template_default);
+
+    my $tube_brackets = with_template_perlish(
+        $template_default,
+        start => '[%',
+        stop  => '%]'
+    );
+
+    my $tube_braces = with_template_perlish(
+        $template_braces,
+        start => '{{',
+        stop  => '}}'
+    );
+
+#### File Template
+
+What if you want to place your template is in a file? This is generally
+a good idea, in that it allows you to separate your logic from your
+presentation.
+
+The rules for formatting the template remain the same as explained
+before: use the `start` and `stop` markers to delimit *special sections*
+in your template, stored in a file.
+
+In the example before, assume that you save `$template_default` into
+file `template-default.tp` and `$template_braces` into
+`template-braces.tp`. This is how you can auto-load them:
+
+    my $tube_default_markers = with_template_perlish(['template-default.tp']);
+
+    my $tube_brackets = with_template_perlish(
+        ['template-default.tp'],
+        start => '[%',
+        stop  => '%]'
+    );
+
+    my $tube_braces = with_template_perlish(
+        ['template-braces.tp'],
+        start => '{{',
+        stop  => '}}'
+    );
+
+This is it: just put the file name in an array reference, and use the
+array reference as the template argument for calling the factory
+function.
+
+As a matter of fact, the array reference is expanded into a list of
+arguments that is eventually passed to [`read_file`][read-file] to
+automatically load the file's contents. This allows you to e.g. set the
+`binmode` before reading the file.
+
+[read-file]: https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Util.pod#read_file
+
+
+#### Pre-Compiled Templates
+
+[Template::Perlish][tp] allows you to pre-compile templates using method
+[compile][tp-compile]. This avoids compiling the same template over and
+over again, thus bypassing the associated performance hit. As an
+example, when you pass a template to the factory method, it is usually
+pre-compiled so that you don't have to suffer re-compiling it for every
+input record (although there can be exceptions).
+
+[tp-compile]: https://metacpan.org/pod/distribution/Template-Perlish/lib/Template/Perlish.pod#compile
+
+The output of [compile from Template::Perlish][tp-compile] is a hash
+reference and this hash reference can be provided as parameter
+`template` too. If you go this way, please be careful to avoid the
+*unnamed* calling convention, because otherwise the hash reference will
+not be interpreted as being the template, but as being the input
+argument.
+
+Example usage:
+
+    my $text = 'Hi, [% name %]!';
+    my $template = Template::Perlish->new()->compile($text);
+    my $tube = with_template_perlish(template => $template);
+
+There are a few pitfalls that you have to be aware of when providing a
+pre-compiled template. First, there is compilation and compilation,
+based on parameter `no_check` that can be passed to
+[compile][tp-compile]. This affects which variables will be available
+when expanding the template.
+
+The second thing you have to be aware of is that a pre-compiled template
+has no more notion of `start` and `stop` markers. Hence, whatever you
+pass will be ignored. In other terms, the substring `[% name %]` in the
+following example will be expanded even if you are trying to set
+different markers when creating the `tube`:
+
+    # the template uses the default markers
+    my $text = 'Hi, [% name %]!';
+    my $template = Template::Perlish->new()->compile($text);
+    my $tube = with_template_perlish(
+        template => $template,
+        start    => '{{', # this is ignored for the template
+        stop     => '}}', # this is ignored for the template
+    );
+
+
+#### Where Does the Template Come From?
+
+In all the examples above we assumed that the template is set at tube
+creation via argument `template`. This is a sane assumption, and one
+that works most of the times, but it is not a hard and fast rule.
+
+As of release 0.730 it is also possible to provide the template *in the
+record* in addition to the standard tube creation. This means that,
+potentially, each record that passes through the tube might carry its
+own template. Scary, huh?!?
+
+This capability stems from the consideration that a typical use case is
+filling one template with data coming from multiple records; an
+equivalently valid use case, albeit probably less common, would have the
+same input data to be used to fill in different templates. E.g. consider
+a collection of configuration files that have to be populated on the
+base of a single, master configuration file.
+
+Time for an example:
+
+    Data::Tubes::pipeline(
+        'Source::iterate_array',
+        sub { return {tmpl => shift} }, # wrapping
+        [
+            'Renderer::with_template_perlish',
+            template_input => 'tmpl',
+            variables => {
+                name   => 'Foo,
+                spouse => 'Bar',
+                school => 'University',
+            },
+        ],
+        'Writer::to_files', # STDOUT by default
+        {tap => 'sink'},
+    )->([
+        'Hi [% name %], how are you?',
+        '[% name %]'s spouse is [% spouse %]',
+        '[% name %] attended [% school %]
+    ]);
+
+As you might have guessed by now, the above prints the following lines
+on standard output:
+
+    Hi Foo, how are you?
+    Foo's spouse is Bar
+    Foo attended University
+
+The basic trick is to set a field in the record to hold the template
+(which we do in the *wrapping* tube) and then specify the name of this
+field via argument `template_input` when creating the
+`with_template_perlish` tube. In this case, the `variables` parameter in
+the same factory allows setting those parameters that will be used
+across all the templates, so we don't need to set anything in the record
+that traverses the pipeline.
+
+Setting the template inside the record is orthogonal to the *shape* of
+the template, i.e. you can use the text, file or pre-compiled forms that
+we saw before:
+
+
+    Data::Tubes::pipeline(
+        'Source::iterate_array',
+        sub { return {tmpl => shift} }, # wrapping
+        [
+            'Renderer::with_template_perlish',
+            template_input => 'tmpl',
+            variables => {
+                name   => 'Foo,
+                spouse => 'Bar',
+                school => 'University',
+            },
+        ],
+        'Writer::to_files', # STDOUT by default
+        {tap => 'sink'},
+    )->([
+        'Hi [% name %], how are you?',
+        ['template-file.tp'],
+        Template::Perlish->new()->compile('[% spouse %] FTW'),
+    ]);
+
+By default `template_input` is undefined, meaning that the template is
+*not* searched inside the record.
+
+
+### Variables
+
+The *expansion* of a template usually happens for filling in some
+variables in the right place. It is not strictly mandatory - the
+*special sections* can actually contain whatever Perl code - but you are
+supposed to avoid putting too much logic in your template, aren't you?
+
+Variables for expansion can come from two different sources. First of
+all, you can pass some variables as key/value pairs of a hash reference
+upon creating the tube, like this:
+
+    my $template = <<'END';
+    Hey what[% what %]! I [% you %] this! Tell you...
+       [% some.1 %]-[% hash.for %]!!!
+    END
+    my $tube = with_template_perlish($template,
+        variables => {
+            what => 'ever',
+            you  => 'do',
+            some => [qw< ar ra y >],
+            hash => { for => 'the win' },
+        }
+    );
+
+These variables are passed over to the creator of
+[Template::Perlish][tp], which (not surprisingly) supports an argument
+with the same name. As a matter of fact, they serve as *default values*
+upon expansion, i.e. take take place whenever no other key overrides
+them.
+
+The second source is the *record* during the execution of the tube.
+Factory argument `input` (defaulting to `structured`, which is the same
+as the `output` for the pre-canned parsers) allows selecting a sub-part
+of the input record - or the whole record, when undefined - as a set of
+key/value pairs that would override the default ones.
+
+With the example tube above, this is what would happen:
+
+    $tube->({}); # returns record where "rendered" is set to:
+    # Hey whatever! I do this! Tell you...
+    #    ra-the win!!!
+
+    $tube->({structured => {what => 'EEEEVAH', you => 'learned'}});
+    # Hey whatEEEEVAH! I learned this! Tell you...
+    #    ra-the win!!!
+
+The variables provided when creating a tube will be considered *only*
+when the template comes as a text or as a file input (OK, also when it
+comes as a pre-compiled template but with `no_check` set). Additionally,
+they will be considered only if the [Template::Perlish][tp] instance is
+created by `with_template_perlish` and is not provided externally.
+Hence, your odds are probably better if you don't mix options
+`variables` with `template_perlish` or pre-compiled templates.
+
+
+### [`Template::Perlish`][tp] Instance
+
+To perform the expansion of a template, whatever the form it comes from,
+a [Template::Perlish][tp] instance is needed. This instance is also used
+to compile the template, when it needs to (i.e. in the string or file
+form).
+
+You can avoid providing one, in which case it will be created
+automatically. This automatic creation is performed based on the
+following input arguments:
+
+- `start`
+- `stop`
+- `variables`
+
+which you already know by now.
+
+If you already have an instance and you want to use that, you can pass
+it through argument `template_perlish`. As a matter of fact, if you pass
+this the three options above will be ignored. The following invocations
+yield the same tube:
+
+    my $tp = Template::Perlish->new(start => '<<', stop => '>>');
+
+    my $r1 = with_template_perlish(start => '<<', stop => '>>');
+    my $r2 = with_template_perlish(template_perlish => $tp);
+
+Whether it is automatically created or passed upon tube creation, this
+instance is the *default* instance used unless anything other is
+available. If you need to use a different instance for each record...
+you can! First of all, you have to tell the tube that one of the input
+fields in the record *might* be a [Template::Perlish][tp] instance,
+using argument `template_perlish_input`:
+
+    my $r = with_template_perlish(
+        template => 'Hey [% name %], are you << name >>?',
+        template_perlish_input => 'tp',
+        variables => { name => 'FooBarBaz' },
+    );
+
+This means that whenever the input record contains a key `tp`, the
+corresponding value is supposed to be an instance to be used for the
+expansion of the template. You only have to call them now:
+
+    my $rec1 = $r->({});
+    # rendered => 'Hey FooBarBaz, are you << name >>?'
+
+    my $rec2 = $r->(
+        {
+            tp => Template::Perlish->new(
+                start => '<<',
+                stop => '>>',
+                variables => { name => 'TizioCaio' },
+            )
+        }
+    );
+    # rendered => 'Hey [% name %], are you TizioCaio?'
+
+When you set an instance through the record like this, any `variables`
+you set upon tube creation will be ignored, much like what happens when
+you set the [Template::Perlish][tp] instance directly.
+
+By default `template_perlish_input` is not defined, meaning that no
+field will be looked into the record to override whatever defined at the
+tube creation level.
+
+### Output
+
+There is really little to say about the output delivered by the
+renderer: it is controlled by argument `output` during tube creation,
+and it defaults to `rendered`, which is the same that is used by the
+pre-canned writers by default. Example:
+
+    $rec = with_template_perlish('Hey [% name %]')
+        ->({structured => {name => 'foo'}});
+    # $rec->{rendered} = 'Hey foo';
+
+    $rec = with_template_perlish('Hey [% name %]', output => 'bar')
+        ->({structured => {name => 'foo'}});
+    # $rec->{bar} = 'Hey foo';
