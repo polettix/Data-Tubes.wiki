@@ -41,8 +41,11 @@ The template is a central concept in [`with_template_perlish`][with_tp],
 so there is more than one way to provide it, in more than one sense
 (wow, bi-dimensional TIMTOWTDI-ness!):
 
-- regarding what is passed as template
-- regarding where/when the template is provided
+- regarding what is passed as template;
+- regarding where/when the template is provided.
+
+The former bullet will be addressed in the following three subsections,
+the latter in the fourth subsction.
 
 #### String Template
 
