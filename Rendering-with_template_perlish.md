@@ -44,8 +44,8 @@ so there is more than one way to provide it, in more than one sense
 - regarding what is passed as template;
 - regarding where/when the template is provided.
 
-The former bullet will be addressed in the following three subsections,
-the latter in the fourth subsction.
+The former bullet will be addressed in the following four subsections,
+the latter in the fifth one.
 
 #### String Template
 
@@ -195,6 +195,31 @@ different markers when creating the `tube`:
         start    => '{{', # this is ignored for the template
         stop     => '}}', # this is ignored for the template
     );
+
+#### Code Reference
+
+The last way you can provide a template is with a code reference. This
+is your exit valve if the options above are too stiff for you.
+
+The code reference will be passed all the available arguments, which
+varies from case to case: templates considered at tube build time get
+different arguments than templates taken from records. You can anyway
+count on the presence of the [Template::Perlish][tp] instance of choice,
+anyway. The rest is up to you.
+
+What is this code reference supposed to return when invoked? Any of the
+previously described template flavors. The following examples would all
+do:
+
+    sub { return 'Hey [% name %]!' };
+    sub { return [@filenames[rand @filenames]] };
+    sub {
+        my $args = shift;
+        return $args->{template_perlish}->compile(
+            'Hoo [% foo %] aah [% bar %]',
+            no_check => 1,
+        );
+    };
 
 
 #### Where Does the Template Come From?
