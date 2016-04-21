@@ -247,10 +247,10 @@ on standard output:
 The basic trick is to set a field in the record to hold the template
 (which we do in the *wrapping* tube) and then specify the name of this
 field via argument `template_input` when creating the
-`with_template_perlish` tube. In this case, the `variables` parameter in
-the same factory allows setting those parameters that will be used
-across all the templates, so we don't need to set anything in the record
-that traverses the pipeline.
+`with_template_perlish` tube. In this case, the
+[`variables`](#variables) parameter in the same factory allows setting
+those parameters that will be used across all the templates, so we don't
+need to set anything in the record that traverses the pipeline.
 
 Setting the template inside the record is orthogonal to the *shape* of
 the template, i.e. you can use the text, file or pre-compiled forms that
