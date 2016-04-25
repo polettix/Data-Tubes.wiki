@@ -46,13 +46,11 @@ description (that you would find in the modules documentation anyway).
   [Data::Tubes::Plugin::Renderer][renderer].
 - Writing is possibly one of the most flexible tools that `Data::Tubes`
   has to offer, so it's definitely worth a look:
-    - [Writing `to_files`](Writing-to_files) helps you to
-      send out data to files and handles as well, in a quite flexible
-      way
-    - (unwritten) [Writing with
-      `dispatch_to_files`](Writing-dispatch_to_files) if you need some
-      extra flexibility on top of `to_files`, we might have something
-      for you, be sure to check it out!
+    - [Writing `to_files`](Writing-to_files) helps you to send out data
+      to files and handles as well, in a quite flexible way
+    - [Writing with `dispatch_to_files`](Writing-dispatch_to_files) if
+      you need some extra flexibility on top of `to_files`, we might
+      have something for you, be sure to check it out!
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
 
