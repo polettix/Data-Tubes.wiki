@@ -36,7 +36,7 @@ description (that you would find in the modules documentation anyway).
       problems?
     - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) is your
       input sort-of-hashy, but it's complicated? Take a look at what
-      `hashy` and `ghashy` have to offer!
+      [hashy][] and [ghashy][] have to offer!
 - (unwritten) [Validating](validating) - adding validation in a pipeline
   is as easy as just adding a sub reference in the middle, but there
   might be some value in using what's shipped with `Data::Tubes`, so
@@ -54,4 +54,6 @@ description (that you would find in the modules documentation anyway).
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
 
-[renderer]: https://metacpan.org/pod/distribution/Data-Tubes/lib/Data/Tubes/Plugin/Renderer.pod
+[renderer]: https://metacpan.org/pod/Data::Tubes::Plugin::Renderer
+[hashy]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#hashy
+[ghashy]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#ghashy
