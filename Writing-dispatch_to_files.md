@@ -3,6 +3,7 @@ In [Writing to\_files][writing-tf] we saw how flexible
 cases? Arguably not.
 
 [writing-tf]: https://github.com/polettix/Data-Tubes/wiki/Writing-to_files
+[Template::Perlish]: https://metacpan.org/pod/Template::Perlish
 
 Suppose that you want to divide your outputs in two groups, one with
 people with nicknames starting with letter `a` to `m`, another with
