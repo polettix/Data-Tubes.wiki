@@ -126,5 +126,84 @@ the variable `key`. So:
 - if the `selector` returns `other`, the `filename_template` is expanded
   into `output-other-%03n.json`;
 
-Nifty, huh? You can also set this parameter to a subroutine reference for
-added flexibility... take a look to the documentation to see how.
+
+### Custom output channels
+
+There will be the day when just dispatching to different files will not
+be sufficient. Imagine the following situation:
+
+- the QA team provided a directory where you are supposed to put wrong
+  records. They will watch it. You thought about using symbolic links at
+  first, but there are rumors that the thing might have to be installed
+  in filesystems that do not support them. Additionally, they want their
+  files named with the UTC timestamp;
+- valid records can be either consumed by you directly, or to be fed to
+  another team for their analysis. The other team provided you with a
+  directory where they want their inputs, and they insisted on a naming
+  convention based on the local timestamp;
+- your boss and you agreed to put your outputs in a specific directory,
+  with increasing numbers in a somehow sane naming convention.
+
+To keep the example tight, we will assume that QA takes all records
+`a-e`, you concentrte on all records `f-p` and the rest if for the other
+team.
+
+This amount of flexibility is where `filename_factory` comes handy:
+
+```perl
+use POSIX qw< strftime >;
+my $dir_for_qa = '/path/to/qa/';
+my $dir_for_us = '/fine/path/to/us/';
+my $dir_for_other = '/other/location/';
+pipeline(
+   ['Source::iterate_files', open_file_args => {binmode => ':raw'}],
+   'Reader::by_line',
+   ['Parser::by_format', 'name;nick;age'],
+   ['Renderer::with_template_perlish',
+      '  {"name":"[% name %];"nick":"[% nick %]";"age":[% age %]}'],
+
+   # Printing, gets `rendered`, returns input unchanged
+   [
+      'Writer::dispatch_to_files',
+      header    => "[\n",
+      footer    => "\n]\n",
+      interlude => ",\n",
+      policy    => {records_threshold => 2},
+
+      selector => sub {
+         my $record = shift;
+         my $first_char = substr $record->{structured}{nick}, 0, 1;
+         return 'qa' if $first_char =~ m{[a-e]}mxs;
+         return 'us' if $first_char =~ m{[f-p]}mxs;
+         return 'other';
+      },
+      filename_factory => sub {
+         my ($key, $record) = @_;
+         return $dir_for_qa . strftime('%Y%m%d%H%M%S', gmtime())
+           if $key eq 'qa';
+         return $dir_for_other . strftime('%Y%m%d%H%M%S', localtime())
+           if $key eq 'qa';
+         opendir my $dh, $dir_for_us;
+         my @files =
+            sort { $a cmp $b }
+            grep { ! -d $_ }
+            map { $dir_for_us . $_ }
+            readdir $dh;
+         closedir $dh;
+         return 'ourfile-aaaaaa' unless @files;
+         my $last = $files[-1];
+         $last++;
+         return $last;
+      },
+   ],
+
+   # Options, just flush the output to the sink
+   { tap => 'sink' },
+)->([qw< mydata-04.txt >]);
+```
+
+So there we are: using different output directories, different
+incompatible naming conventions... and making everyone happy.
+
+As a reminder, option `filename` turns into `filename_factory` when you
+pass a sub reference.
