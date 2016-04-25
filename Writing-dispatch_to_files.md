@@ -69,6 +69,7 @@ there's something in the toolkit to get you covered. You guessed right!
 [dispatch\_to\_files][dispatch-to-files], that helps you streamline what
 we saw in the previous section. Here's how:
 
+[to-files]: https://metacpan.org/pod/Data::Tubes::Plugin::Writer#to_files
 [dispatch-to-files]: https://metacpan.org/pod/Data::Tubes::Plugin::Writer#dispatch_to_files
 [Data::Tubes::Plugin::Writer]: https://metacpan.org/pod/Data::Tubes::Plugin::Writer
 
