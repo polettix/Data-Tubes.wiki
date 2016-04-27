@@ -54,6 +54,15 @@ description (that you would find in the modules documentation anyway).
     - [Writing with `dispatch_to_files`](Writing-dispatch_to_files) if
       you need some extra flexibility on top of `to_files`, we might
       have something for you, be sure to check it out!
+- What if you need some help distributing water here and there? Like...
+    - (unwritten) trying successive [`alternatives`](alternatives) until
+      one succeeds;
+    - (unwritten) trying successive [`failover`s](failover) when exceptions are
+      thrown;
+    - (unwritten) [`dispatch`ing](dispatch) to sub-tubes based on custom rules that
+      you control;
+    - (unwritten) [`cache`-ing](cache) things so you don't have to
+      load/fetch/compute them over and over?
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
 
