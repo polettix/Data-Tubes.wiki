@@ -18,7 +18,7 @@ you better. They try to describe the different components more from a
 usage point of view (with examples) than to provide a comprehensive
 description (that you would find in the modules documentation anyway).
 
-- (unwritten) [Handling Sources](Handling Sources) - a few ways you
+- [Handling Sources](Handling Sources) - a few ways you
   might use to iterate on your inputs, if you're lucky enough to have
   them in an array or stored in files.
 - (unwritten) [Reading Text Inputs](Reading Text Inputs) - if your input
