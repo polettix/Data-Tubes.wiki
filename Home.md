@@ -34,7 +34,7 @@ description (that you would find in the modules documentation anyway).
       in regular expressions? And, more than this: are you aware that to
       solve one problem with regular expressions means having two
       problems?
-    - (unwritten) [Parsing `by_value_separator`] - let's just say that
+    - (unwritten) [Parsing `by_value_separator`](Parsing-by_value_separator) - let's just say that
       you have something similar to a `format`, but you want to keep the
       separator under control!
     - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) is your
