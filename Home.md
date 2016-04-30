@@ -21,7 +21,7 @@ description (that you would find in the modules documentation anyway).
 - [Handling Sources](Handling Sources) - a few ways you
   might use to iterate on your inputs, if you're lucky enough to have
   them in an array or stored in files.
-- (unwritten) [Reading Text Inputs](Reading Text Inputs) - if your input
+- [Reading Text Inputs](Reading Text Inputs) - if your input
   is text, you might want to chunk it before parsing. Is your data
   arranged line by line? We've got you covered. Paragraphs maybe? We've
   got you covered. Some fancy separator? You guess. A regular
