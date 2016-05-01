@@ -27,16 +27,16 @@ description (that you would find in the modules documentation anyway).
   got you covered. Some fancy separator? You guess. A regular
   expression? Ehr... you will have to wait for this...
 - Parsing has a lot of cards up the sleeve:
-    - (unwritten) [Parsing `by_format`](Parsing-by_format) - if your
+    - [Parsing `by_format`](Parsing-by_format) - if your
       lines have a clean, fixed structure, this might be your best shot
+    - (unwritten) [Parsing `by_value_separator`](Parsing-by_value_separator) - let's
+      just say that you have something similar to a `format`, but you
+      want to keep the separator under control!
     - (unwritten) [Parsing `by_regex`](Parsing-by_regex) - are you a
       regular expression guru? Do you know how to use capturing groups
       in regular expressions? And, more than this: are you aware that to
       solve one problem with regular expressions means having two
       problems?
-    - (unwritten) [Parsing `by_value_separator`](Parsing-by_value_separator) - let's just say that
-      you have something similar to a `format`, but you want to keep the
-      separator under control!
     - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) is your
       input sort-of-hashy, but it's complicated? Take a look at what
       [`hashy`][hashy] and [`ghashy`][ghashy] have to offer!
