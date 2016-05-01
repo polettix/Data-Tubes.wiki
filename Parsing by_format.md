@@ -116,8 +116,8 @@ difficult to have something that is already *well-formatted*. As humans,
 though, we like to see things clearly, and we might want to add some
 spacing here and there just to understand things better.
 
-As of release 0.730 - which is still not be out yet! - you can get rid
-of leading and trailing whitespaces by using option `trim`. Hence, the
+As of release 0.730 - which is still not out yet! - you can get rid of
+leading and trailing whitespaces by using option `trim`. Hence, the
 following [example][example-format-01] gives the equivalent output of
 the one provided before, even though the input is different because of
 added spacing:
