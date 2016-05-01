@@ -97,7 +97,7 @@ $VAR1 = {
 };
 ```
 
-### Any Separator?
+### *Any* Separator?
 
 As long as a separator is composed of a sequence of *non-word
 characters*, it is considered a valid separator. In this context,
