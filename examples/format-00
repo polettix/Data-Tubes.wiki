@@ -15,7 +15,7 @@ pipeline(
    'Reader::by_line',
    ['Parser::by_format' => 'name:address:mobile,fixed,fax:email:website' ],
    sub {
-      ($_[0]{rendered} = Dumper($_[0]{structured})) =~ s{\A.* }{}g;
+      $_[0]{rendered} = Dumper($_[0]{structured});
       return $_[0];
    },
    'Writer::to_files',

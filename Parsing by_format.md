@@ -59,7 +59,7 @@ pipeline(
    'Reader::by_line',
    ['Parser::by_format' => 'name:address:mobile,fixed,fax:email:website' ],
    sub {
-      ($_[0]{rendered} = Dumper($_[0]{structured})) =~ s{\A.* }{}g;
+      $_[0]{rendered} = Dumper($_[0]{structured});
       return $_[0];
    },
    'Writer::to_files',
@@ -67,5 +67,13 @@ pipeline(
 )->(\$input);
 ```
 
+The rendering is a simple wrapper around [Data::Dumper][], just to show
+you what's going on:
+
+```
+
+```
+
 
 [example-format-00]: examples/format-00
+[Data::Dumper]: https://metacpan.org/pod/Data::Dumper
