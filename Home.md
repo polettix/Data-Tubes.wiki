@@ -39,7 +39,7 @@ description (that you would find in the modules documentation anyway).
       separator under control!
     - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) is your
       input sort-of-hashy, but it's complicated? Take a look at what
-      [hashy][] and [ghashy][] have to offer!
+      [`hashy`][hashy] and [`ghashy`][ghashy] have to offer!
 - (unwritten) [Validating](validating) - adding validation in a pipeline
   is as easy as just adding a sub reference in the middle, but there
   might be some value in using what's shipped with `Data::Tubes`, so
