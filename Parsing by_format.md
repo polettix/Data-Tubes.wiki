@@ -39,7 +39,12 @@ John Doe::1234,456,7890::http://www.example.com
 
 As you can see, the last entry includes a semicolon in the website, but
 this appears *after* the last separator so it's fine to have it there.
-Here is an [example][example-format-00]:
+
+
+### What's in for Me?
+
+If you happen to have a format, [by\_format][] is the tool for you.
+Let's see it at work in an [example][example-format-00]:
 
 ```perl
 #!/usr/bin/env perl
@@ -71,9 +76,28 @@ The rendering is a simple wrapper around [Data::Dumper][], just to show
 you what's going on:
 
 ```
-
+shell$ ./format-00 
+$VAR1 = {
+  'name' => 'Foo Bar',
+  'website' => '',
+  'email' => 'foo@example.com',
+  'mobile' => '+39 348 1234567',
+  'address' => 'Via Baz, 10',
+  'fax' => '',
+  'fixed' => ''
+};
+$VAR1 = {
+  'name' => 'John Doe',
+  'website' => 'http://www.example.com',
+  'fixed' => '456',
+  'fax' => '7890',
+  'address' => '',
+  'mobile' => '1234',
+  'email' => ''
+};
 ```
 
 
 [example-format-00]: examples/format-00
 [Data::Dumper]: https://metacpan.org/pod/Data::Dumper
+[by\_format]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#by_format
