@@ -1,6 +1,8 @@
 [[images/pipes-1039482_640.jpg]]<br />
 [image by Dyanap](https://pixabay.com/it/tubi-impianto-idraulico-tubazioni-1039482/)
 
+[![Build Status](https://travis-ci.org/polettix/Data-Tubes.svg?branch=master)](https://travis-ci.org/polettix/Data-Tubes)
+
 There is a [site about Data::Tubes](http://github.polettix.it/Data-Tubes/),
 including a [manual](http://github.polettix.it/Data-Tubes/manual) that will
 keep you busy for some time.
