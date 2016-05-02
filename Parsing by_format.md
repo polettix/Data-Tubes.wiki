@@ -181,6 +181,132 @@ $VAR1 = {
 If you have a previous version of `Data::Tubes`... you will get spaces
 instead. Time to ask to upgrade!
 
+### Value Specification
+
+By default, *values* are whatever is found between two successive
+separators. It's really as easy as this, but this also comes at a price:
+what if you need to fit a separator inside a value?
+
+This is, admittedly, something that you might be able to avoid most of
+the times, especially if the data you're dealing with is *simple*, like
+numbers or text made only of letters. Other times, you might have to
+allow for that happening; this is where `value` comes handy.
+
+Let's say that you decide to go for a simple escaping mechanism, using
+the backslash: every time there's a backslash, the following character
+has to be taken *verbatim* as part of a *value*, even if it would be
+considered a *separator* otherwise. Later, of course, you want that
+escape character to just disappear, because it's just something that is
+needed to *encode* the data in the right way. The input we consider is
+the following:
+
+```
+Foo Barious:Baz\: The Definitive Guide:2016
+```
+
+and the format we would like to use is:
+
+```
+Author:Title:Year
+```
+
+Let's see a couple of ways to cope with this.
+
+#### Regex
+
+The first thing you can set for the *value* is a regular expression. By
+default, a *value* is matched by `.*?`, meaning "whatever comes from two
+consecutive separators" (note that the match is non-greedy). You can
+pass a regular expression to match something different though, as in the
+following [example][example-format-03]:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
+
+my $input = <<'END';
+Foo Barious:Baz\: The Definitive Guide:2016
+END
+
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   [
+      'Parser::by_format' => 'Author:Title:Year',
+      value => qr{(?mxs: [^\\] | \\. )*?},
+   ],
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+This mostly works:
+
+```
+shell$ ./format-03 
+$VAR1 = {
+  'Author' => 'Foo Barious',
+  'Title' => 'Baz\\: The Definitive Guide',
+  'Year' => '2016'
+};
+```
+
+Our only problem is that the colon is still escaped, and we want to get
+rid of the stray backslash. It's easy to do with another tube, as in the
+following [example][example-format-03-01]:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
+
+my $input = <<'END';
+Foo Barious:Baz\: The Definitive Guide:2016
+END
+
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   [
+      'Parser::by_format' => 'Author:Title:Year',
+      value => qr{(?mxs: [^\\] | \\. )*?},
+   ],
+   sub {
+      s{\\(.)}{$1}gmxs for values %{$_[0]{structured}};
+      return $_[0];
+   },
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+
+
+It turns out that you can pass filtering functions too, namely `decode`
+and `decode_values`. The first one receives a single encoded value and
+is supposed to return the decoded value, like this:
+
+
+
 
 ### Flexible Format
 
@@ -258,5 +384,6 @@ Here, we can just disregard `rest` and focus on `first`/`last`.
 [example-format-00]: examples/format-00
 [example-format-01]: examples/format-01
 [example-format-02]: examples/format-02
+[example-format-03]: examples/format-03
 [Data::Dumper]: https://metacpan.org/pod/Data::Dumper
 [by\_format]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#by_format
