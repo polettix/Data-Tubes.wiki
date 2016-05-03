@@ -116,11 +116,10 @@ difficult to have something that is already *well-formatted*. As humans,
 though, we like to see things clearly, and we might want to add some
 spacing here and there just to understand things better.
 
-As of release 0.730 - which is still not out yet! - you can get rid of
-leading and trailing whitespaces by using option `trim`. Hence, the
-following [example][example-format-01] gives the equivalent output of
-the one provided before, even though the input is different because of
-added spacing:
+As of release 0.730 you can get rid of leading and trailing whitespaces by
+using option `trim`. Hence, the following [example][example-format-01] gives
+the equivalent output of the one provided before, even though the input is
+different because of added spacing:
 
 ```perl
 #!/usr/bin/env perl
@@ -299,14 +298,103 @@ pipeline(
 )->(\$input);
 ```
 
+The result is as expected:
 
+```
+shell$ ./format-03-01
+$VAR1 = {
+  'Author' => 'Foo Barious',
+  'Title' => 'Baz: The Definitive Guide',
+  'Year' => '2016'
+};
+```
 
 It turns out that you can pass filtering functions too, namely `decode`
-and `decode_values`. The first one receives a single encoded value and
-is supposed to return the decoded value, like this:
+and `decode_values`. The first one receives a single encoded value and is
+supposed to return the decoded value, like this
+[example][example-format-03-02]:
 
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
 
+my $input = <<'END';
+Foo Barious:Baz\: The Definitive Guide:2016
+END
 
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   [
+      'Parser::by_format' => 'Author:Title:Year',
+      value => qr{(?mxs: [^\\] | \\. )*?},
+      decode => sub { $_[0] =~ s{\\(.)}{$1}gmxs; return $_[0]; },
+   ],
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+Again, the result is as expected:
+
+```
+shell$ ./format-03-02
+$VAR1 = {
+  'Title' => 'Baz: The Definitive Guide',
+  'Year' => '2016',
+  'Author' => 'Foo Barious'
+};
+```
+
+The second alternative, i.e. `decode_values`, allows you to pass a function
+that will do the decoding for all parsed values in a single call. Hence, you
+are supposed to do the iteration by yourself, but this will save you a lot of
+sub calls:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
+
+my $input = <<'END';
+Foo Barious:Baz\: The Definitive Guide:2016
+END
+
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   [
+      'Parser::by_format' => 'Author:Title:Year',
+      value => qr{(?mxs: [^\\] | \\. )*?},
+      decode_values => sub { s{\\(.)}{$1}gmxs for @{$_[0]}; return $_[0] },
+   ],
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+As you can see, it receives as input an array reference with the values, and is
+supposed to return back another array reference. This allows you to do fancy
+things like removing or adding elements!
 
 ### Flexible Format
 
@@ -385,5 +473,8 @@ Here, we can just disregard `rest` and focus on `first`/`last`.
 [example-format-01]: examples/format-01
 [example-format-02]: examples/format-02
 [example-format-03]: examples/format-03
+[example-format-03-01]: examples/format-03-01
+[example-format-03-02]: examples/format-03-02
+[example-format-03-03]: examples/format-03-03
 [Data::Dumper]: https://metacpan.org/pod/Data::Dumper
 [by\_format]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#by_format
