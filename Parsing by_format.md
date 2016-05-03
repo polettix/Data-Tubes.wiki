@@ -396,6 +396,106 @@ As you can see, it receives as input an array reference with the values, and is
 supposed to return back another array reference. This allows you to do fancy
 things like removing or adding elements!
 
+#### Batteries Included
+
+Using the backslash for escaping is a somehow diffused convention. Also,
+de-escaping a string does make sense indeed after you have isolated it. Guess
+what? You already have them available out of the box, as the following
+[example][example-format-04] demonstrates:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
+
+my $input = <<'END';
+Foo Barious:Baz\: The Definitive Guide:2016
+END
+
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   ['Parser::by_format' => 'Author:Title:Year', value => 'escaped'],
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+Providing the string `escaped` does what we saw in the previous section
+automatically: sets the right regular expression and the right decoding
+function too. You can still pass a different decode, of course, but at this
+point it will be up to you to do all the heavy lifting... Do that with care!
+
+In addition to `escaped`, you have some more possibilities:
+
+- `single-quoted` (or `single_quoted`), to extract *single-quoted* strings.
+  Rules are easy in this case, because there is no escaping and whatever is
+  found in a pair of single quotes is taken verbatim (this is different from
+  what Perl does, more similar to the shell's behaviour);
+- `double-quoted`/`double_quoted`, to extract double-quoted strings. The
+  backslash allows escaping characters inside, which turns out to be useful if
+  you want to put a double quote inside your string;
+- `quoted`, to set both `single-quoted` and `double-quoted` as valid;
+- `specials`, to set `single-quoted`, `double-quoted` and `escaped` in one
+  single sweep;
+- `whatever`, to use the default extraction mechanism of *whatever comes
+  between two consecutive separators*.
+
+You can actually mix and match these alternatives, together with regular
+expressions, as long as you use an array reference for the `value` argument as
+in the following [example][example-format-04-01]:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Log::Log4perl::Tiny qw< :easy LOGLEVEL >;
+
+my $input = <<'END';
+'Foo::Barious':Baz\: The Definitive Guide:2016
+END
+
+pipeline(
+   'Source::open_file',
+   'Reader::by_line',
+   [
+      'Parser::by_format' => 'Author:Title:Year',
+      value               => [qw< escaped single-quoted >]
+   ],
+   sub {
+      $_[0]{rendered} = Dumper($_[0]{structured});
+      return $_[0];
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
+```
+
+Note that the name of the author changed to `Foo::Barious`, so we found it
+easier to use quotes to preserve the two colons:
+
+```
+shell$ ./format-04-01
+$VAR1 = {
+  'Title' => 'Baz: The Definitive Guide',
+  'Year' => '2016',
+  'Author' => 'Foo::Barious'
+};
+```
+
 ### Flexible Format
 
 Sometimes you might have a *flexible format*, in that only some of the
@@ -476,5 +576,7 @@ Here, we can just disregard `rest` and focus on `first`/`last`.
 [example-format-03-01]: examples/format-03-01
 [example-format-03-02]: examples/format-03-02
 [example-format-03-03]: examples/format-03-03
+[example-format-04]: examples/format-04
+[example-format-04-01]: examples/format-04-01
 [Data::Dumper]: https://metacpan.org/pod/Data::Dumper
 [by\_format]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#by_format
