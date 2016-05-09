@@ -31,7 +31,7 @@ description (that you would find in the modules documentation anyway).
 - Parsing has a lot of cards up the sleeve:
     - [Parsing `by_format`](Parsing-by_format) - if your
       lines have a clean, fixed structure, this might be your best shot
-    - (unwritten) [Parsing `by_value_separator`](Parsing-by_value_separator) - let's
+    - [Parsing `by_value_separator`](Parsing-by_value_separator) - let's
       just say that you have something similar to a `format`, but you
       want to keep the separator under control!
     - (unwritten) [Parsing `by_regex`](Parsing-by_regex) - are you a
