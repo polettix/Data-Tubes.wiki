@@ -215,4 +215,5 @@ values, i.e. the empty list, a single record or a pair with the string
 [tubergen]: http://github.polettix.it/Data-Tubes/tubergen
 [Try::Tiny]: https://metacpan.org/pod/Try::Tiny
 [example-fallback-00]: examples/fallback-00
+[example-fallback-01]: examples/fallback-01
 [pipeline]: https://metacpan.org/pod/Data::Tubes#pipeline
