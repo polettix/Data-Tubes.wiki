@@ -1,0 +1,33 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Try::Tiny;
+
+my $input = <<'END';
+1,Pearl Jam,Evenflow
+2,Prince,Purple Rain
+3;Take That;It Only Takes a Minute
+4,Soundgarden,Black Hole Sun
+END
+
+my $tube_for_good = pipeline(
+   ['Parser::by_format'               => 'id,artist,title'],
+   ['Renderer::with_template_perlish' => <<'END'],
+[#[% id %]] [% artist %] - [% title %]
+END
+   'Writer::to_files',
+);
+
+try {
+   pipeline(
+      'Source::open_file', 'Reader::by_line',
+      $tube_for_good, {tap => 'sink'}
+   )->(\$input);
+} ## end try
+catch {
+   die "exception: $_->{message} for '$_->{record}{raw}'\n";
+};
