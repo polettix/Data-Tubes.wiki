@@ -210,6 +210,134 @@ iterator is automatically turned into one of the other possible return
 values, i.e. the empty list, a single record or a pair with the string
 `records` followed by an array reference holding multiple output records.
 
+### As Many As You Want
+
+The fallback mechanism is mostly useful to guard one single pipeline from
+interrupting the whole business when one element is not compliant. What if the
+fallback tube throws an exception too? Just add more: each of them will be
+wrapped and tried when the previous one throws an exception, and the whole tube
+will be safe anyway. It might even be used as a poor's man retry scheme:
+
+```perl
+my $tube_that_might_throw = sub {
+   die {message => 'whatever!'} if rand(1) < 0.5;
+   return shift;
+};
+pipeline(
+   [
+      'Plumbing::fallback',
+      $tube_that_might_throw,
+      $tube_that_might_throw,
+      $tube_that_might_throw
+   ],
+   {tap => 'sink'},
+)->({});
+```
+
+### Catch That Exception!
+
+One last interesting aspect of [fallback][] is that you get the chance to play
+with the exception when it is catched. You can pass a sub reference with
+argument `catch` to do this; when an exception is trapped, the sub reference
+will be called with two parameters, namely the exception itself and the
+offending input record.
+
+One possible use for this might be for setting a delay in the poor man's retry
+scheme, like this:
+
+```perl
+pipeline(
+   [
+      'Plumbing::fallback',
+      $tube_that_might_throw,
+      $tube_that_might_throw,
+      $tube_that_might_throw,
+      {
+         catch => sub {
+            my ($exception, $record) = @_;
+            sleep(3 + rand(5)) if $record->{retry}++ < 2;
+         },
+      }
+   ],
+   {tap => 'sink'},
+)->({});
+```
+
+You can modify the record inside the `catch` sub, because it will be passed
+over to the following invocations. This allows you to keep track of what's
+going on, like in the example above where we use `retry` to avoid sleeping
+if/when the last try fails.
+
+This allows you to also augment the record with the exception itself, so that
+following tubes can use it. This is the same example as before, but inside the
+`exceptions.txt` file we now also record the error message:
+
+```perl
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Try::Tiny;
+
+my $input = <<'END';
+1,Pearl Jam,Evenflow
+2,Prince,Purple Rain
+3;Take That;It Only Takes a Minute
+4,Soundgarden,Black Hole Sun
+END
+
+$|++;
+my $tube_for_good = pipeline(
+   ['Parser::by_format'               => 'id,artist,title'],
+   ['Renderer::with_template_perlish' => <<'END'],
+[#[% id %]] [% artist %] - [% title %]
+END
+   'Writer::to_files',
+   {tap => 'sink'},
+);
+
+my $tube_for_bad = pipeline(
+   sub {
+      my $record  = shift;
+      my $name    = $record->{source}{name};
+      my $raw     = $record->{raw};
+      my $message = $record->{exception}{message};
+      $record->{rendered} = "$name $raw\n -> $message\n";
+      return $record;
+   },
+   ['Writer::to_files', 'exceptions.txt'],
+   {tap => 'sink'},
+);
+
+pipeline(
+   'Source::open_file',    # source, as before
+   'Reader::by_line',      # reader, as before
+   [
+      'Plumbing::fallback',
+      $tube_for_good,
+      $tube_for_bad,
+      {
+         catch => sub { $_[1]{exception} = $_[0]; }
+      }
+   ],
+   {tap => 'sink'},
+)->(\$input);
+```
+
+Output:
+
+```
+shell$ ./fallback-02
+[#1] Pearl Jam - Evenflow
+[#2] Prince - Purple Rain
+[#4] Soundgarden - Black Hole Sun
+shell$ cat exceptions.txt 
+scalar:SCALAR(0x9618948) 3;Take That;It Only Takes a Minute
+ -> 'parse by format': invalid record, expected 3 items, got 1
+```
 
 [fallback]: https://metacpan.org/pod/Data::Tubes::Plugin::Plumbing#fallback
 [tubergen]: http://github.polettix.it/Data-Tubes/tubergen
