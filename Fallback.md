@@ -203,12 +203,12 @@ iterator means deferred execution, i.e. execution that might happen
 that the tubes you *wrap* in [fallback][] do not return iterators, e.g. by
 explicitly exhausting them.
 
-As of release 0.732 (still not out) it is possible to set the `tap`
-argument to both `sink` (for just throwing away output records) or
-`bucket`, for collecting them all as a new option. In this case, any
-iterator is automatically turned into one of the other possible return
-values, i.e. the empty list, a single record or a pair with the string
-`records` followed by an array reference holding multiple output records.
+As of release 0.731 it is possible to set the `tap` argument to both `sink`
+(for just throwing away output records) or `bucket`, for collecting them all as
+a new option. In this case, any iterator is automatically turned into one of
+the other possible return values, i.e. the empty list, a single record or a
+pair with the string `records` followed by an array reference holding multiple
+output records.
 
 ### As Many As You Want
 
