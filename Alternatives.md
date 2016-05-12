@@ -219,6 +219,8 @@ pipeline(
 )->([\$input]);
 ```
 
+You can see the [output here][example-alternatives-00-output].
+
 We did a bit of restructuring so that each sub-tube is generated starting from
 a hash of metadata (mapping statuses and templates). In this way, each status
 gets its filtering function and can be considered *self-contained*. We also
@@ -265,3 +267,4 @@ trying them over and over, go for [dispatch][].
 [pipeline]: https://metacpan.org/pod/Data::Tubes#pipeline
 [example-alternatives-00]: examples/alternatives-00
 [example-alternatives-01]: examples/alternatives-01
+[example-alternatives-01-output]: examples/alternatives-01.out
