@@ -57,12 +57,11 @@ description (that you would find in the modules documentation anyway).
       you need some extra flexibility on top of `to_files`, we might
       have something for you, be sure to check it out!
 - What if you need some help distributing water here and there? Like...
-    - (unwritten) trying successive [`alternatives`](alternatives) until
-      one succeeds;
+    - trying successive [`alternatives`](Alternatives) until one succeeds;
     - trying successive [`fallback`s](Fallback) when exceptions are thrown;
-    - (unwritten) [`dispatch`ing](dispatch) to sub-tubes based on custom rules that
+    - (unwritten) [`dispatch`ing](Dispatch) to sub-tubes based on custom rules that
       you control;
-    - (unwritten) [`cache`-ing](cache) things so you don't have to
+    - (unwritten) [`cache`-ing](Cache) things so you don't have to
       load/fetch/compute them over and over?
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
