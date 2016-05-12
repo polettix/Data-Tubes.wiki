@@ -219,7 +219,8 @@ pipeline(
 )->([\$input]);
 ```
 
-You can see the [output here][example-alternatives-01-output].
+You can see the [output here][example-alternatives-01-output], note the warning
+message at the end!
 
 We did a bit of restructuring so that each sub-tube is generated starting from
 a hash of metadata (mapping statuses and templates). In this way, each status
