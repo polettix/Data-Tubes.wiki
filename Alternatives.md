@@ -130,7 +130,7 @@ just assume that we want them for our Saturday's party.
 Alas, in addition to a lot of friends (and an incredibly small house!), we want
 to also give a party for our relatives on Friday. This can be done easily!
 
-Let's consider the following [example][example-alterantives-01]:
+Let's consider the following [example][example-alternatives-01]:
 
 ```perl
 #!/usr/bin/env perl
@@ -219,7 +219,7 @@ pipeline(
 )->([\$input]);
 ```
 
-You can see the [output here][example-alternatives-00-output].
+You can see the [output here][example-alternatives-01-output].
 
 We did a bit of restructuring so that each sub-tube is generated starting from
 a hash of metadata (mapping statuses and templates). In this way, each status
