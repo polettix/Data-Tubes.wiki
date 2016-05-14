@@ -146,7 +146,7 @@ This is really it: `key` provides a *path* inside each record to go and
 take the relevant selection parameter; this parameter will then be used to
 access the hash reference provided via `handlers` to get the right tube.
 
-Here is the complete [example][example-dispatch-00]:
+Here is the complete [example][examples-dispatch-00]:
 
 ```perl
 #!/usr/bin/env perl
@@ -248,7 +248,7 @@ as follows:
 We're ignoring the input `$record` here, and using the selected `$key` to
 get the right template and generate the output tube.
 
-Again, you can take a look at the [example][example-dispatch-01]:
+Again, you can take a look at the [example][examples-dispatch-01]:
 
 ```perl
 #!/usr/bin/env perl
