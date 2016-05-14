@@ -1,0 +1,77 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline tube >;
+use IO::Handle;
+
+my $input = <<'END';
+couple:Carla e Franco
+single:Marcello
+couple:Mario e Francesco
+relative:Aunt Mirella
+single:Federica
+relative:Uncle Ferdinando
+relative:Elisabetta e Giulio
+acquaintance:Vladimiro
+END
+
+my %template_for = (
+   couple => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Sunday! Would you be with us?
+
+Yours,
+
+   S&F.
+END
+
+   single => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Saturday! Would you join us?
+
+Cheers,
+
+   S&F
+END
+
+   relative => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Friday! Please come!
+
+Cheers,
+
+   S&F
+END
+);
+
+pipeline(
+   'Source::iterate_files',
+   'Reader::by_line',
+   ['Parser::by_format' => 'status:name'],
+   [
+      'Plumbing::dispatch',
+      key     => [qw< structured status >],
+      factory => sub {
+         my ($key, $record) = @_;
+         return tube('Renderer::with_template_perlish',
+            $template_for{$key})
+           if exists $template_for{$key};
+
+         return sub {
+            my $record = shift;
+            my $line   = $record->{source}{fh}->input_line_number();
+            warn "$record->{source}{name} line $line <$record->{raw}>:\n"
+              . " -> unknown status $record->{structured}{status}\n";
+            return;    # nothing more
+         },;
+      },
+   ],
+   ['Writer::to_files', interlude => "\n---\n"],
+   {tap => 'sink'},
+)->([\$input]);

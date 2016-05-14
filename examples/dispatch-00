@@ -1,0 +1,66 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline tube >;
+
+my $input = <<'END';
+couple:Carla e Franco
+single:Marcello
+couple:Mario e Francesco
+relative:Aunt Mirella
+single:Federica
+relative:Uncle Ferdinando
+relative:Elisabetta e Giulio
+END
+
+my %template_for = (
+   couple => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Sunday! Would you be with us?
+
+Yours,
+
+   S&F.
+END
+
+   single => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Saturday! Would you join us?
+
+Cheers,
+
+   S&F
+END
+
+   relative => <<'END',
+Hi [% name %]!
+
+We'll be giving a party on the coming Friday! Please come!
+
+Cheers,
+
+   S&F
+END
+);
+
+my %tube_for = map {
+   $_ => tube('Renderer::with_template_perlish' => $template_for{$_});
+} keys %template_for;
+
+pipeline(
+   'Source::iterate_files',
+   'Reader::by_line',
+   ['Parser::by_format' => 'status:name'],
+   [
+      'Plumbing::dispatch',
+      key      => [qw< structured status >],
+      handlers => \%tube_for,
+   ],
+   ['Writer::to_files', interlude => "\n---\n"],
+   {tap => 'sink'},
+)->([\$input]);

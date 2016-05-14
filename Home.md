@@ -59,7 +59,7 @@ description (that you would find in the modules documentation anyway).
 - What if you need some help distributing water here and there? Like...
     - trying successive [`alternatives`](Alternatives) until one succeeds;
     - trying successive [`fallback`s](Fallback) when exceptions are thrown;
-    - (unwritten) [`dispatch`ing](Dispatch) to sub-tubes based on custom rules that
+    - [`dispatch`ing](Dispatch) to sub-tubes based on custom rules that
       you control;
     - (unwritten) [`cache`-ing](Cache) things so you don't have to
       load/fetch/compute them over and over?
