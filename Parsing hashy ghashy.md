@@ -593,7 +593,7 @@ as well!
 If you have good control over the inputs (e.g. you also control the data
 source), you should try to use [hashy][]: it's sufficiently limited in scope
 and precise to avoid you trouble in the medium-long run, while also being
-reasonably efficient (it leverages C<split>).
+reasonably efficient (it leverages `split`).
 
 On the other hand, if [hashy][] is too strict for your inputs, but you are
 still confident that these inputs will stay stable in time, you can give
