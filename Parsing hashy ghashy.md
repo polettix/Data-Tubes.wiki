@@ -358,7 +358,7 @@ because they allow you to jump to the following model for either one
   be escaped with a backslash.
 
 So, you can have equal signs and space characters at will in your keys and
-values:
+values, like in the following [example][examples-ghashy-03]:
 
 ```perl
 #!/usr/bin/env perl
@@ -444,7 +444,8 @@ preserved as you expect).
 
 If you *don't* want this magic to happen, you can override options
 `key_decoder` and `value_decoder` with your own decoding functions, which might
-be as simple as passing their input to the output:
+be as simple as passing their input to the output, like we set in the
+following [example][examples-ghashy-04]:
 
 ```perl
 #!/usr/bin/env perl
