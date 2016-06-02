@@ -34,7 +34,7 @@ description (that you would find in the modules documentation anyway).
     - [Parsing `by_value_separator`](Parsing-by_value_separator) - let's
       just say that you have something similar to a `format`, but you
       want to keep the separator under control!
-    - (unwritten) [Parsing `by_regex`](Parsing-by_regex) - are you a
+    - [Parsing `by_regex`](Parsing-by_regex) - are you a
       regular expression guru? Do you know how to use capturing groups
       in regular expressions? And, more than this: are you aware that to
       solve one problem with regular expressions means having two
