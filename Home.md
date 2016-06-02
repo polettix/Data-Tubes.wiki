@@ -39,7 +39,7 @@ description (that you would find in the modules documentation anyway).
       in regular expressions? And, more than this: are you aware that to
       solve one problem with regular expressions means having two
       problems?
-    - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) is your
+    - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) - is your
       input sort-of-hashy, but it's complicated? Take a look at what
       [`hashy`][hashy] and [`ghashy`][ghashy] have to offer!
 - (unwritten) [Validating](validating) - adding validation in a pipeline
@@ -54,7 +54,7 @@ description (that you would find in the modules documentation anyway).
     - [Writing `to_files`](Writing-to_files) helps you to send out data
       to files and handles as well, in a quite flexible way
     - [Writing with `dispatch_to_files`](Writing-dispatch_to_files) if
-      you need some extra flexibility on top of `to_files`, we might
+      you need some extra flexibility on top of [`to_files`][to_files], we might
       have something for you, be sure to check it out!
 - What if you need some help distributing water here and there? Like...
     - trying successive [`alternatives`](Alternatives) until one succeeds;
@@ -69,3 +69,4 @@ You're encouraged to contribute yours... just create new pages in this Wiki!
 [renderer]: https://metacpan.org/pod/Data::Tubes::Plugin::Renderer
 [hashy]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#hashy
 [ghashy]: https://metacpan.org/pod/Data::Tubes::Plugin::Parser#ghashy
+[to_files]: https://metacpan.org/pod/Data::Tubes::Plugin::Writer#to_files
