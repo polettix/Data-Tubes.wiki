@@ -269,7 +269,7 @@ on!
 One first move that we can do is to generalize our separators, e.g. by getting
 rid of spacing characters (they might be there for clarity). We will suppose
 that our input *chunks* are separated by a comma in the following
-[example][example-ghashy-02]:
+[example][examples-ghashy-02]:
 
 ```perl
 #!/usr/bin/env perl
@@ -535,7 +535,7 @@ By default, this is what happens (more or less):
 - `key_decoder` and `value_decoder` are set to a sub reference that will do the
   unquoting/unescaping action described in the previous section.
 
-So... as weird as it can appear, the following [example][example-ghashy-01]
+So... as weird as it can appear, the following [example][examples-ghashy-01]
 works!
 
 ```perl
