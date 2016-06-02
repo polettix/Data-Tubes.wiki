@@ -39,7 +39,7 @@ description (that you would find in the modules documentation anyway).
       in regular expressions? And, more than this: are you aware that to
       solve one problem with regular expressions means having two
       problems?
-    - (unwritten) [Parsing *hash*y stuff](Parsing-hashy-ghashy) - is your
+    - [Parsing *hash*y stuff](Parsing-hashy-ghashy) - is your
       input sort-of-hashy, but it's complicated? Take a look at what
       [`hashy`][hashy] and [`ghashy`][ghashy] have to offer!
 - (unwritten) [Validating](validating) - adding validation in a pipeline

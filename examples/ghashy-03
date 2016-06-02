@@ -1,0 +1,33 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Try::Tiny;
+
+my $input = <<'END';
+\ w\ \=\ hat\ \\ever\  ,  what = ' spaces everyone! ',   hey = " , ' = and \" too!"
+foo, bar = baz
+one= 1,    two = 2  ,  three =3
+END
+
+pipeline(
+   'Source::iterate_files',
+   'Reader::by_line',
+   [
+      'Parser::ghashy',
+      default_key => 'aloha',
+      defaults    => {what => 'Hello World!'},
+
+      chunks_separator    => qr{\s*,\s*},
+      key_value_separator => qr{\s*=\s*},
+
+      key_admitted        => qr{[\w]}, # everything else quoted/escaped
+      value_admitted      => qr{[\w]}, # everything else quoted/escaped
+   ],
+   sub { $_[0]{rendered} = Dumper($_[0]{structured}); return shift },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->([\$input]);
