@@ -614,3 +614,7 @@ with something safer (even a stricter [ghashy][] configuration).
 [examples-hashy-00]: examples/hashy-00
 [examples-hashy-01]: examples/hashy-01
 [examples-ghashy-00]: examples/ghashy-00
+[examples-ghashy-01]: examples/ghashy-01
+[examples-ghashy-02]: examples/ghashy-02
+[examples-ghashy-03]: examples/ghashy-03
+[examples-ghashy-04]: examples/ghashy-04
