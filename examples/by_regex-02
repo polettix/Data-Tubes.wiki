@@ -1,0 +1,35 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Dumper;
+$Data::Dumper::Indent = 1;
+use Data::Tubes qw< pipeline >;
+use Try::Tiny;
+
+my $input = <<'END';
+There are 10 cats, black.
+There is 1 dog, gray.
+There are 2 parrots, green, but none of them is relevant.
+END
+
+pipeline(
+   'Source::iterate_files',
+   'Reader::by_line',
+   [
+      'Parser::by_regex' => qr{(?mxs:
+
+        \A There \s+ (?:is|are) \s+ # preamble, for validation
+        (?<number>\d+) \s+
+        (?<type>\w+?) s?\b .*?
+        (?<color>\w+)
+      
+      )},
+   ],
+   [
+      'Renderer::with_template_perlish',
+      "[% type %]: [% number %] of them, [% color %]\n"
+   ],
+   'Writer::to_files',
+   {tap => 'sink'},
+)->([\$input]);
