@@ -1,0 +1,36 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Tubes qw< pipeline >;
+
+my $input = <<'END';
+# this succeeds
+foo: bar, number: 12
+
+# this fails due to number: odd and less than 10
+foo: baz, number: 3
+
+# this fails due to odd number and non-matching foo
+number: 21, foo: galook!
+END
+
+pipeline(
+   'Source::open_file',    # source, as before
+   'Reader::by_line',      # reader, as before
+   'Validator::refuse_comment_or_empty',
+   'Parser::ghashy',
+   [
+      'Validator::thoroughly',
+      sub { $_[0]{foo} =~ /bar|baz/ },
+      ['is-even'   => sub { $_[0]{number} % 2 == 0 }],
+      ['in-bounds' => sub { $_[0]{number} >= 10 && $_[0]{number} <= 21 }]
+   ],
+   sub {
+      use Data::Dumper;
+      $_[0]{rendered} = Dumper [@{$_[0]}{qw< structured validation >}];
+      return shift;
+   },
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);

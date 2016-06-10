@@ -42,10 +42,10 @@ description (that you would find in the modules documentation anyway).
     - [Parsing *hash*y stuff](Parsing-hashy-ghashy) - is your
       input sort-of-hashy, but it's complicated? Take a look at what
       [`hashy`][hashy] and [`ghashy`][ghashy] have to offer!
-- (unwritten) [Validating](validating) - adding validation in a pipeline
-  is as easy as just adding a sub reference in the middle, but there
-  might be some value in using what's shipped with `Data::Tubes`, so
-  don't skip over this too quickly.
+- [Validating](Validating) - adding validation in a pipeline is as easy as
+  just adding a sub reference in the middle, but there might be some value
+  in using what's shipped with `Data::Tubes`, so don't skip over this too
+  quickly.
 - [Rendering `with_template_perlish`](Rendering-with_template_perlish) -
   an in-depth overview of the rendering process via
   [Data::Tubes::Plugin::Renderer][renderer].

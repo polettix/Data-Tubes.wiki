@@ -1,0 +1,26 @@
+#!/usr/bin/env perl
+# vim: sts=3 ts=3 sw=3 et ai :
+use strict;
+use warnings;
+use Data::Tubes qw< pipeline >;
+
+my $input = <<'END';
+// this line is commented
+1,Pearl Jam,Evenflow
+2,Prince,Purple Rain
+// this too
+4,Soundgarden,Black Hole Sun
+END
+
+pipeline(
+   'Source::open_file',    # source, as before
+   'Reader::by_line',      # reader, as before
+   ['Validator::admit', qr{(?:\A\s*//)}, {refuse => 1}],
+   ['Parser::by_format' => 'id,artist,title'],
+   [
+      'Renderer::with_template_perlish',
+      "[#[% id %]] [% artist %] - [% title %]\n",
+   ],
+   'Writer::to_files',
+   {tap => 'sink'},
+)->(\$input);
