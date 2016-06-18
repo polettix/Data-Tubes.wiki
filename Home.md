@@ -61,7 +61,7 @@ description (that you would find in the modules documentation anyway).
     - trying successive [`fallback`s](Fallback) when exceptions are thrown;
     - [`dispatch`ing](Dispatch) to sub-tubes based on custom rules that
       you control;
-    - (unwritten) [`cache`-ing](Cache) things so you don't have to
+    - [`cache`-ing](Cache) things so you don't have to
       load/fetch/compute them over and over?
 
 You're encouraged to contribute yours... just create new pages in this Wiki!
