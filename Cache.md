@@ -24,8 +24,9 @@ helpful to do a quick recap on the processing model though:
 
 ### Example: Tuning API Consumption
 
-Suppose you want to create a little Markdown page for thanking people in
-the [perl6 group in Github][perl6g]. There's an API for this!
+Suppose you want to create a little Markdown page for thanking people in the
+[perl6 group in Github][perl6g]. There's an API for this! Let's see an
+[example][examples-cache-00]:
 
 ```perl
 #!/usr/bin/env perl
@@ -158,7 +159,7 @@ You might like this approach or not. On the one hand, it separates the
 caching of one step from the caching at another step, which you might want
 for flexibility. On the other hand, in this case we're probably interested
 in caching all network interactions as a whole, so we can simplify it all
-like in the following [example][cache-03]:
+like in the following [example][examples-cache-03]:
 
 ```perl
 pipeline(
@@ -209,3 +210,5 @@ those cases too.
 [examples-cache-01]: examples/cache-01
 [examples-cache-02]: examples/cache-02
 [examples-cache-03]: examples/cache-03
+[perl6g]: https://github.com/perl6
+[CHI]: https://metacpan.org/pod/CHI
